@@ -29,14 +29,14 @@ if ~isempty(normB)
 else
     mur = interp1([0,B_index,10], [1200,mur_index,1], B_index, 'linear','extrap'); %add 2 points to avoid nonphysical values for B=0 and B=inf
     
-    %plot
-    fig_iron_murB = figure(); box on, grid on, hold on
-        plot([0,B_index],fct_mur_B([0,B_index]),'ob','MarkerSize',3) %data
-        plot([0:0.01:B_index(end)],fct_mur_B([0:0.01:B_index(end)]),'-r') %fit
-    xlabel('|B| [T]'), ylabel('\mu_r [ ]');
-    legend('data','fit'), legend boxoff
-    xlim([0,5])
-    ylim([-fct_mur_B(0)*0.05,fct_mur_B(0)*1.05])
+    % %plot
+    % fig_iron_murB = figure(); box on, grid on, hold on
+    %     plot([0,B_index],fct_mur_B([0,B_index]),'ob','MarkerSize',3) %data
+    %     plot([0:0.01:B_index(end)],fct_mur_B([0:0.01:B_index(end)]),'-r') %fit
+    % xlabel('|B| [T]'), ylabel('\mu_r [ ]');
+    % legend('data','fit'), legend boxoff
+    % xlim([0,5])
+    % ylim([-fct_mur_B(0)*0.05,fct_mur_B(0)*1.05])
 end
 
 end

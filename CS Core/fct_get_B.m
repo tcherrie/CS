@@ -1,45 +1,44 @@
 function [RHO,THETA,BR,BTH,NORMB] = fct_get_B(a_lh,b_lh,c_lh,d_lh,h_min,h_max,P,r_l,RHO,THETA)
-%---------------------------------------------------
-%  NAME:      fct_get_B.m
-%  WHAT:      Calculates B at field points.
-%  REQUIRED:  CSmodel toolbox 20200321
-%  AUTHORS:   20200321, J. Guo, L. Quéval (loic.queval@gmail.com)
-%  COPYRIGHT: 2020, Loïc Quéval, BSD License (http://opensource.org/licenses/BSD-3-Clause)
-%
-%  USE:
-%    [RHO,THETA,BR,BTH,NORMB] = fct_get_B(a_lh,b_lh,c_lh,d_lh,h_min,h_max,P,r_l,RHO,THETA);
-%
-%  INPUTS:
-%    a_lh,b_lh,c_lh,d_lh   = coefficients of the x-matrix (Eq.6)
-%    h_min,h_max           = min and max harmonic number to be calculated
-%    P          = nb of pairs of pole
-%    r_l        = geometry of the machine
-%    RHO        = Field points rho-coordinate vector or matrix
-%    THETA      = Field points theta-coordinate vector or matrix
-%
-%  OUTPUTS:
-%    RHO        = Field points rho-coordinate vector or matrix
-%    THETA      = Field points theta-coordinate vector or matrix
-%    BR         = Field points B rho-component vector or matrix
-%    BTH        = Field points B theta-component vector or matrix
-%    NORMB      = Field points B norm vector or matrix
-%---------------------------------------------------
-            
-% initialize (BR, BTH)
-BR = zeros(size(RHO,1),size(RHO,2));
-BTH = zeros(size(RHO,1),size(RHO,2));
+% Vectorized version of the original fct_get_B.m
 
-for h=h_min:1:h_max %loop on harmonic number h
-    for m=1:size(RHO,1) %loop on field points
-        for q=1:size(RHO,2)
-            rho_loop = RHO(m,q);
-            theta_loop = THETA(m,q);
-            sector = sum(rho_loop>r_l)+1; %find the sector number for a given radius
-            
-                BR(m,q) = (a_lh(sector,h)*rho_loop^(h*P-1) + b_lh(sector,h)*rho_loop^(-h*P-1))*h*P*cos(h*P*theta_loop) - (c_lh(sector,h)*rho_loop^(h*P-1) + d_lh(sector,h)*rho_loop^(-h*P-1))*h*P*sin(h*P*theta_loop)+BR(m,q);
-                BTH(m,q) =(-a_lh(sector,h)*rho_loop^(h*P-1) + b_lh(sector,h)*rho_loop^(-h*P-1))*h*P*sin(h*P*theta_loop) + (-c_lh(sector,h)*rho_loop^(h*P-1) + d_lh(sector,h)*rho_loop^(-h*P-1))*h*P*cos(h*P*theta_loop)+BTH(m,q);
-            
-        end
-    end
+% Preallocate
+BR  = zeros(size(RHO));
+BTH = zeros(size(RHO));
+
+% Determine sector index for all field points (vectorized)
+% sector(i,j) = number of radii in r_l such that rho(i,j) > r_l(k)  + 1
+sector = sum(RHO > reshape(r_l,1,1,[]), 3) + 1;
+
+% Harmonic numbers vector
+hvec = h_min:h_max;
+
+for h = hvec
+    HP = h * P;
+
+    % --- coefficients indexed by sector and harmonic ---
+    a = a_lh(sector,h);
+    b = b_lh(sector,h);
+    c = c_lh(sector,h);
+    d = d_lh(sector,h);
+
+    % --- radial terms ---
+    rho_pow_pos = RHO.^(HP - 1);
+    rho_pow_neg = RHO.^(-HP - 1);
+
+    % --- angular terms ---
+    cos_term = cos(HP * THETA);
+    sin_term = sin(HP * THETA);
+
+    % --- BR contribution ---
+    BR = BR + ( ...
+        (a.*rho_pow_pos + b.*rho_pow_neg) * HP .* cos_term - ...
+        (c.*rho_pow_pos + d.*rho_pow_neg) * HP .* sin_term );
+
+    % --- BTH contribution ---
+    BTH = BTH + ( ...
+        (-a.*rho_pow_pos + b.*rho_pow_neg) * HP .* sin_term + ...
+        (-c.*rho_pow_pos + d.*rho_pow_neg) * HP .* cos_term );
 end
-NORMB = sqrt(BR.^2+BTH.^2);
+
+% Norm
+NORMB = sqrt(BR.^2 + BTH.^2);

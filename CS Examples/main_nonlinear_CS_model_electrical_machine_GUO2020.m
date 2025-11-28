@@ -12,6 +12,9 @@ addpath('..\CS Core') %add CSmodel toolbox functions to the path
 
 %% Constants
 
+warning('off', 'MATLAB:nearlySingularMatrix');
+
+
 mu0 = 4*pi*1e-7;
 
 %% Variables
@@ -62,10 +65,10 @@ mur_l = [1,1200,1,1,1,1200,1]; %vector of domain (initial) relative permeability
 is_nonlinear = [0,1,0,0,0,1,0]*isnonlin; %0 for linear, 1 for nonlinear domain
 
 % plot machine geometry
-fig1 = figure();
-box on, grid on, hold on
-fct_plot_geom_generic(r_l,is_currentsheet)
-xlabel('x [m]'), ylabel('y [m]')
+% fig1 = figure();
+% box on, grid on, hold on
+% fct_plot_geom_generic(r_l,is_currentsheet)
+% xlabel('x [m]'), ylabel('y [m]')
 
 %% Solution
 
@@ -88,33 +91,39 @@ toc
 
 %% Postprocessing and export
 
-% Plot 2D map of NORMB
-[THETA,RHO] = ndgrid((0:0.5:60)*pi/180,0:r6/100:2*r6); %define field points in sector
-[RHO,THETA,BR,BTH,NORMB] = fct_get_B(a_lh,b_lh,c_lh,d_lh,h_min,h_max,P,r_l,RHO,THETA); % Get (BR,BTH) at field points (RHO,THETA)
+% % Plot 2D map of NORMB
+% [THETA,RHO] = ndgrid((0:0.5:60)*pi/180,0:r6/100:2*r6); %define field points in sector
+% szRho = size(RHO);
+% szTheta = size(THETA);
+% [RHO,THETA,BR,BTH,NORMB] = fct_get_B(a_lh,b_lh,c_lh,d_lh,h_min,h_max,P,r_l,RHO(:),THETA(:)); % Get (BR,BTH) at field points (RHO,THETA)
+% 
+% RHO = reshape(RHO, szRho); THETA = reshape(THETA, szTheta);
+% NORMB = reshape(NORMB, szRho);
+% figure(); box on, grid on, hold on
+% colormap jet;
+% [X,Y] = pol2cart(THETA,RHO);
+% nb_contour = linspace(0,5,100);  %100 contours between 0 and 5T
+%     [~,h] = contourf(X,Y,NORMB(:,:,1),nb_contour); %plot NORMB
+% set(h,'edgecolor','none');
+%     fct_plot_geom_generic(r_l,is_currentsheet) %plot geometry
+% axis tight; xlim([0,1.2*r_l(end)]); ylim([0,1.2*r_l(end)]);
+% xlabel('x [m]'), ylabel('y [m]')
+% cbh = colorbar; set(get(cbh,'Title'),'String','|B| [T]')
+% caxis([0,5])
 
-figure(); box on, grid on, hold on
-colormap jet;
-[X,Y] = pol2cart(THETA,RHO);
-nb_contour = linspace(0,5,100);  %100 contours between 0 and 5T
-    [~,h] = contourf(X,Y,NORMB(:,:,1),nb_contour); %plot NORMB
-set(h,'edgecolor','none');
-    fct_plot_geom_generic(r_l,is_currentsheet) %plot geometry
-axis tight; xlim([0,1.2*r_l(end)]); ylim([0,1.2*r_l(end)]);
-xlabel('x [m]'), ylabel('y [m]')
-cbh = colorbar; set(get(cbh,'Title'),'String','|B| [T]')
-caxis([0,5])
+% % Plot 1D air-gap magnetic field BR and BTH
+% [THETA,RHO] = ndgrid((-180:0.5:180)*pi/180,rTe); %define field points at rRTe
+% [RHO,THETA,BR,BTH,NORMB] = fct_get_B(a_lh,b_lh,c_lh,d_lh,h_min,h_max,P,r_l,RHO,THETA); % Get (BR,BTH) at field points (RHO,THETA)
+% 
+% figure();
+% subplot(2,1,1), box on, grid on, hold on % Plot Br
+%     plot(THETA*180/pi,BR,'-k')
+% ylabel('B_r [T]')
+% xlim([0,60]), ylim([-3,2.5])
+% subplot(2,1,2), box on, grid on, hold on % Plot Bth
+%     plot(THETA*180/pi,BTH,'-k');
+% ylabel('B_{\theta} [T]')
+% xlim([0,60]), ylim([-3,2.5])
+% xlabel('\theta [mec. deg]')
 
-% Plot 1D air-gap magnetic field BR and BTH
-[THETA,RHO] = ndgrid((-180:0.5:180)*pi/180,rTe); %define field points at rRTe
-[RHO,THETA,BR,BTH,NORMB] = fct_get_B(a_lh,b_lh,c_lh,d_lh,h_min,h_max,P,r_l,RHO,THETA); % Get (BR,BTH) at field points (RHO,THETA)
-
-figure();
-subplot(2,1,1), box on, grid on, hold on % Plot Br
-    plot(THETA*180/pi,BR,'-k')
-ylabel('B_r [T]')
-xlim([0,60]), ylim([-3,2.5])
-subplot(2,1,2), box on, grid on, hold on % Plot Bth
-    plot(THETA*180/pi,BTH,'-k');
-ylabel('B_{\theta} [T]')
-xlim([0,60]), ylim([-3,2.5])
-xlabel('\theta [mec. deg]')
+warning('on', 'MATLAB:nearlySingularMatrix');

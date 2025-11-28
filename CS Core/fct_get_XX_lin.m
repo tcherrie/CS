@@ -69,7 +69,8 @@ for h=h_min:1:h_max
     end
     
     % Invert system
-    XX = lsqlin(RR,BB);
+    XX = RR\BB;
+    % XX = lsqlin(RR,BB);
     
     % get coeff from AA
     for l = 1:N
